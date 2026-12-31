@@ -79,23 +79,24 @@ text = st.text_area(
     placeholder="e.g. yaar ye product bilkul bekaar nikal, paisa barbaad",
 )
 
-if st.button("Predict", type="primary") and text.strip():
-    try:
-        pipeline = load_pipeline(model_name)
-    except FileNotFoundError:
-        st.error("No trained model found. Run `inv train` first.")
-        st.stop()
+if st.button("Predict", type="primary"):
+    if not text.strip():
+        st.warning("Enter some text first.")
+    else:
+        try:
+            pipeline = load_pipeline(model_name)
+        except FileNotFoundError:
+            st.error("No trained model found. Run `inv train` first.")
+            st.stop()
 
-    scores = class_scores(pipeline, text)
-    label = str(pipeline.predict([text])[0])
+        scores = class_scores(pipeline, text)
+        label = str(pipeline.predict([text])[0])
 
-    left, right = st.columns([1, 2])
-    left.metric("Predicted sentiment", label.upper())
-    right.bar_chart({name: scores[name] for name in LABELS})
-    with left, st.expander("Raw scores"):
-        st.json({name: round(score, 4) for name, score in scores.items()})
-elif st.button("Predict"):
-    st.warning("Enter some text first.")
+        left, right = st.columns([1, 2])
+        left.metric("Predicted sentiment", label.upper())
+        right.bar_chart({name: scores[name] for name in LABELS})
+        with left, st.expander("Raw scores"):
+            st.json({name: round(score, 4) for name, score in scores.items()})
 
 st.divider()
 st.caption(
