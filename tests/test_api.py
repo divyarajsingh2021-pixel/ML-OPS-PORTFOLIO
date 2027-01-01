@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from hinglish_mlops.api import ApiSettings, create_app
+from hinglish_mlops.api import ApiSettings, ModelStore, create_app
 from hinglish_mlops.config import LABEL2ID, LABELS
 from hinglish_mlops.modeling import BASELINE_NAME, IMPROVED_NAME, build_model, save_model
 
@@ -118,3 +118,8 @@ def test_serve_cli_builds_app(monkeypatch):
     assert seen["host"] == "0.0.0.0"
     assert seen["port"] == 9000
     assert isinstance(seen["app"], FastAPI)
+
+
+def test_model_store_rejects_traversal_name(tmp_path):
+    with pytest.raises(ValueError, match="invalid model name"):
+        _ = ModelStore(tmp_path, "../evil").artifact_path

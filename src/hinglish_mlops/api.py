@@ -122,7 +122,11 @@ class ModelStore:
 
     @property
     def artifact_path(self) -> Path:
-        return self.model_dir / f"{self.model_name}.joblib"
+        base = self.model_dir.resolve()
+        candidate = (base / f"{self.model_name}.joblib").resolve()
+        if candidate.parent != base:
+            raise ValueError(f"invalid model name: {self.model_name!r}")
+        return candidate
 
     def get(self) -> Any:
         with self._lock:

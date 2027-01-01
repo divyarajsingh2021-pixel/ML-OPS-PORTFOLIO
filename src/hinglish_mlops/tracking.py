@@ -29,7 +29,11 @@ def _scalar_params(pipeline: object) -> dict[str, Any]:
 
 
 def _scalar_metrics(metrics: dict[str, object]) -> dict[str, float]:
-    return {k: float(v) for k, v in metrics.items() if isinstance(v, (int, float))}
+    return {
+        k: float(v)
+        for k, v in metrics.items()
+        if isinstance(v, (int, float)) and not isinstance(v, bool)
+    }
 
 
 def log_run(

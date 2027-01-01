@@ -58,11 +58,15 @@ def download_file(url: str, dest: Path, *, session: requests.Session | None = No
     with http.get(url, stream=True, timeout=60, headers=headers) as response:
         response.raise_for_status()
         tmp = dest.with_name(dest.name + ".part")
-        with tmp.open("wb") as handle:
-            for chunk in response.iter_content(chunk_size=CHUNK_SIZE):
-                if chunk:
-                    handle.write(chunk)
-        tmp.replace(dest)
+        try:
+            with tmp.open("wb") as handle:
+                for chunk in response.iter_content(chunk_size=CHUNK_SIZE):
+                    if chunk:
+                        handle.write(chunk)
+            tmp.replace(dest)
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            raise
     return dest
 
 
@@ -82,6 +86,7 @@ def fetch_source(
     download_file(url, dest, session=session)
     actual = sha256_file(dest)
     if actual != expected:
+        dest.unlink(missing_ok=True)
         raise ValueError(f"Checksum mismatch for {relative}: expected {expected}, got {actual}")
     print(f"[{'downloaded':>10}] {relative}")
     return dest
