@@ -71,3 +71,22 @@ def test_fetch_source_detects_corruption(tmp_path, monkeypatch):
     session = _FakeSession(b"payload")
     with pytest.raises(ValueError, match="Checksum mismatch"):
         download.fetch_source("a/b.bin", "http://u", "0" * 64, session=session)
+    assert not (tmp_path / "a/b.bin").exists()
+    assert not (tmp_path / "a/b.bin.part").exists()
+
+
+def test_download_file_cleans_part_on_error(tmp_path):
+    class _BrokenResponse(_FakeResponse):
+        def iter_content(self, chunk_size):
+            yield b"partial"
+            raise RuntimeError("network drop")
+
+    class _BrokenSession:
+        def get(self, url, stream=None, timeout=None, headers=None):
+            return _BrokenResponse(b"")
+
+    dest = tmp_path / "file.bin"
+    with pytest.raises(RuntimeError, match="network drop"):
+        download.download_file("http://example/x", dest, session=_BrokenSession())
+    assert not dest.exists()
+    assert not (tmp_path / "file.bin.part").exists()

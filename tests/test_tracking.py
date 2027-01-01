@@ -14,7 +14,7 @@ def test_scalar_params_drops_non_primitives():
 
 
 def test_scalar_metrics_drops_nested_entries():
-    metrics = {"accuracy": 0.9, "per_class": {"x": {"f1": 0.1}}}
+    metrics = {"accuracy": 0.9, "ok": True, "per_class": {"x": {"f1": 0.1}}}
     assert tracking._scalar_metrics(metrics) == {"accuracy": 0.9}
 
 
